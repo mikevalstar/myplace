@@ -11,3 +11,10 @@ key = "prefix+p"
 type = "plugin_action"
 command = "jt.command-palette.open"
 description = "Command palette"
+{{- /* Omarchy packages herdr via pacman, so herdr's own update check is
+     noise there (matches Omarchy's shipped migration). Elsewhere it stays on. */}}
+{{- if eq (dig "osRelease" "id" "" .chezmoi) "omarchy" }}
+
+[update]
+version_check = false
+{{- end }}
