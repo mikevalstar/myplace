@@ -51,6 +51,11 @@ fx = "latest"   # interactive JSON viewer — pairs with jq for exploring --json
 ast-grep = "latest"  # syntax-aware code search and structural rewrites
 actionlint = "latest" # GitHub Actions workflow validation
 hyperfine = "latest"  # command-line benchmarking
+difftastic = "latest" # syntax-aware structural diff (binary `difft`)
+# scc: line counts plus per-file complexity, with JSON output. Not in mise's
+# registry — pulled from its GitHub releases (darwin/linux × amd64/arm64).
+# Installed alongside tokei, not instead of it.
+"github:boyter/scc" = "latest"
 # tlrc: the official tldr-pages client (binary `tldr`). Chosen over tealdeer
 # because tealdeer isn't in mise's registry (cargo-only, like tokei) whereas
 # tlrc ships prebuilt binaries here. Its config lives at ~/.config/tlrc/.

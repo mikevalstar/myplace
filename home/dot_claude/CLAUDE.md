@@ -36,7 +36,8 @@ My documentation is always written with the intent to track what the goals were 
   - `jq` for JSON, `yq` for YAML/TOML/XML, `mlr` (miller) for CSV/TSV
   - `duckdb` for SQL over CSV/JSON/Parquet files (desktops only)
   - `gh` for GitHub; `jj` in repos that use it
-  - `hyperfine` for benchmarking, `tokei` for line counts
+  - `hyperfine` for benchmarking; `tokei` or `scc` for line counts (`scc` adds complexity and `--format json`)
+  - `difft` (difftastic) for syntax-aware diffs that ignore formatting noise; use `--display inline` for compact output
   - `actionlint` for GitHub Actions workflows
   - `okq` for querying Markdown-with-frontmatter docs
 
