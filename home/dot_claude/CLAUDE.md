@@ -30,6 +30,15 @@ My documentation is always written with the intent to track what the goals were 
 ## Tooling 
 
 - Search with `rg`/`fd`, not `grep -r`/`find`, take advantage of the tools on the machine
+- My machines usually have these installed. Prefer them over the POSIX defaults when they fit, and fall back if one is missing:
+  - `sd` instead of `sed` for find-and-replace
+  - `ast-grep` (`sg`) for syntax-aware code search and structural rewrites
+  - `jq` for JSON, `yq` for YAML/TOML/XML, `mlr` (miller) for CSV/TSV
+  - `duckdb` for SQL over CSV/JSON/Parquet files (desktops only)
+  - `gh` for GitHub; `jj` in repos that use it
+  - `hyperfine` for benchmarking, `tokei` for line counts
+  - `actionlint` for GitHub Actions workflows
+  - `okq` for querying Markdown-with-frontmatter docs
 
 ## Your Role
 
