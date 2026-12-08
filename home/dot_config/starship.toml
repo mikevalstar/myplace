@@ -19,6 +19,15 @@ symbol = " "
 # Always show which fleet machine this is, not just over SSH.
 [os]
 disabled = false
+style = "text"
+
+# Single-colour Nerd Font logos instead of the default emoji.
+[os.symbols]
+Macos = " "
+Linux = " "
+Arch = " "
+Ubuntu = " "
+Debian = " "
 
 [hostname]
 ssh_only = false
