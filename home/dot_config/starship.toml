@@ -2,7 +2,7 @@ add_newline = true
 # Two lines: directory + right-aligned modules (via $fill) on top, just the
 # prompt character below. No RPROMPT on purpose: macOS zsh mis-measures emoji
 # and Nerd Font glyphs, so a right prompt overflows and wraps the cursor.
-format = """$directory$fill$all$line_break$character"""
+format = """$os$hostname$directory$fill$all$line_break$character"""
 palette = "catppuccin_mocha"
 command_timeout = 1000
 
@@ -15,6 +15,24 @@ format =  '[$symbol$branch(:$remote_branch)]($style) '
 
 [fill]
 symbol = " "
+
+# Always show which fleet machine this is, not just over SSH.
+[os]
+disabled = false
+
+[hostname]
+ssh_only = false
+style = "bold mauve"
+
+[directory]
+truncation_length = 5
+
+[git_metrics]
+disabled = false
+
+# Showed the same account in every directory; not worth the space.
+[gcloud]
+disabled = true
 
 [aws]
 disabled = true
