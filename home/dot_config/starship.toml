@@ -23,6 +23,7 @@ disabled = false
 [hostname]
 ssh_only = false
 style = "bold mauve"
+aliases = { "MBPl24L3Y2RGV7R6" = "work-macbook" }
 
 [directory]
 truncation_length = 5
