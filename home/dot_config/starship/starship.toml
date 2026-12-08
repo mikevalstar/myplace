@@ -1,9 +1,9 @@
 add_newline = true
-# A minimal left prompt
-format = """$directory$character"""
+# Two lines: directory + right-aligned modules (via $fill) on top, just the
+# prompt character below. No RPROMPT on purpose: macOS zsh mis-measures emoji
+# and Nerd Font glyphs, so a right prompt overflows and wraps the cursor.
+format = """$directory$fill$all$line_break$character"""
 palette = "catppuccin_mocha"
-# move the rest of the prompt to the right
-right_format = """$all"""
 command_timeout = 1000
 
 #[character]
@@ -11,7 +11,10 @@ command_timeout = 1000
 #success_symbol = '[➜](bold green)'
 
 [git_branch]
-format =  '[$symbol$branch(:$remote_branch)]($style)'
+format =  '[$symbol$branch(:$remote_branch)]($style) '
+
+[fill]
+symbol = " "
 
 [aws]
 disabled = true
