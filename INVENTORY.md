@@ -86,7 +86,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 | `~/.config/ghostty/config` | Ghostty terminal configuration (*not on Omarchy*) |
 | `~/.config/zed/settings.json` | Zed editor settings |
 | `~/.config/flashspace/settings.json` | FlashSpace settings |
-| `~/.config/starship/starship.toml` | Starship prompt (*not on Omarchy*) |
+| `~/.config/starship.toml` | Starship prompt (*not on Omarchy*) |
 | `~/.config/atuin` | Atuin behavior and Catppuccin theme |
 | `~/.config/bat/config` | bat display and theme settings (*not on Omarchy*, where `BAT_THEME=ansi` follows the terminal theme) |
 | `~/.config/eza/theme.yml` | eza colors and icons |

@@ -29,8 +29,7 @@
 .config/ghostty/**
 .config/nvim
 .config/nvim/**
-.config/starship
-.config/starship/**
+.config/starship.toml
 .config/bat/config
 # The mise baseline renders to conf.d/myplace.toml here instead (mise merges
 # both files; `mise use -g` only ever writes config.toml, which stays Omarchy's).

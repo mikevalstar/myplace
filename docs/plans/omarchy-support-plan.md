@@ -57,7 +57,7 @@ Omarchy os-release id, so the source tree is unchanged for every other machine.
   - Alternative: manage only our `keymaps.lua`/`options.lua` on top of Omarchy's tree. Risky; their config files have the same names.
 - [ ] **herdr config** (`.config/herdr/config.toml`) — ignore on Omarchy **(recommended)**; keep managing the `machine-title-plugin/` dir and the plugin link step. Omarchy seeds a tmux-mirroring config (ctrl+space prefix); ours has different keys plus the command-palette binding.
   - [ ] Optionally port the `prefix+p` command-palette binding into a note/how-to for Omarchy machines, since it lives in the ignored config.
-- [x] **starship** — ignore `.config/starship/**` on Omarchy (Omarchy uses `~/.config/starship.toml`). See also the fleet-wide bug in section 7.
+- [x] **starship** — ignore `.config/starship.toml` on Omarchy (Omarchy uses the same path).
 - [a] **bat** (`.config/bat/config`) — decide. Omarchy exports `BAT_THEME=ansi` so bat follows the terminal theme; our config forces Catppuccin. Options: (a) ignore on Omarchy, (b) keep ours (a config file `--theme` beats the env var, so ours would win), (c) template `--theme` out on Omarchy. My pick: (c).
 - [x] **git** — no change needed. Omarchy writes `~/.config/git/config` (aliases, `defaultBranch = master`); our `~/.gitconfig` loads later and wins on conflicts. Only duplicated identity. Leave it.
 - [x] **`~/.claude/CLAUDE.md`** — no conflict. Omarchy's theme sync writes `~/.claude/themes/` and `settings.json`, which we don't manage.
@@ -189,7 +189,7 @@ Comments:
 
 ## 7. Side findings (not Omarchy-specific)
 
-- [ ] **starship config is probably never loaded anywhere.** The repo manages `~/.config/starship/starship.toml`, but starship only reads `~/.config/starship.toml` unless `STARSHIP_CONFIG` is set, and nothing in `home/` sets it. Check on a Mac (`starship config` or `echo $STARSHIP_CONFIG`). Fix is either moving the file to `dot_config/starship.toml` or exporting `STARSHIP_CONFIG` in `.zshrc`.
+- [x] **starship config was never loaded.** The repo managed `~/.config/starship/starship.toml`, but starship reads `~/.config/starship.toml`; Macs only had the prompt via a legacy symlink. Fixed by moving the source to `dot_config/starship.toml` (2026-12-08).
 - [ ] `alacritty.toml.tmpl` has `title = "Alacritty@CachyOS"` hardcoded. Cosmetic.
 
 Comments: lets update the title on the cachyos setting, and we can ignore the starship issue for now
