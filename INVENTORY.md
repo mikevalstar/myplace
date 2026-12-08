@@ -95,7 +95,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 | `~/.config/tlrc/config.toml` | `tldr` client settings |
 | `~/.config/gh/config.yml` | GitHub CLI settings |
 | `~/.config/mise/config.toml` | The global fleet tool declaration. On Omarchy the same declaration renders to `~/.config/mise/conf.d/myplace.toml` and `config.toml` stays the distro's |
-| `~/.claude/CLAUDE.md` | Fleet-wide Claude Code preferences: coding and TypeScript conventions, documentation-first practice, tooling defaults, and how the agent should engage. Only this file is managed; the rest of `~/.claude` (settings, sessions, caches, plugins) stays machine-local |
+| `~/.claude/CLAUDE.md` | Fleet-wide Claude Code preferences: coding and TypeScript conventions, documentation-first practice, tooling defaults, and how the agent should engage. On macOS it also gives the Obsidian vault location (`~/Documents/Valstar`). Only this file is managed; the rest of `~/.claude` (settings, sessions, caches, plugins) stays machine-local |
 
 Machine identity and behavior are recorded as chezmoi data during bootstrap: profile, Git name, Git email, and whether the machine normally pushes shared changes.
 

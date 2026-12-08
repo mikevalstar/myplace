@@ -40,6 +40,18 @@ My documentation is always written with the intent to track what the goals were 
   - `difft` (difftastic) for syntax-aware diffs that ignore formatting noise; use `--display inline` for compact output
   - `actionlint` for GitHub Actions workflows
   - `okq` for querying Markdown-with-frontmatter docs
+{{- if eq .chezmoi.os "darwin" }}
+
+## Obsidian
+
+My Obsidian vault is at `~/Documents/Valstar`. Look there when I mention my notes, vault, or Obsidian. Treat it as long-term memory: check it for context before asking me, and record what's worth remembering past this session.
+
+I keep notes on my projects and their status, and I want them kept up to date. When work changes a project's state, update its note:
+- `Code/Projects/` — one note per code project in `~/projects` (intent and status only, nothing derivable from the repo)
+- `Projects/` — client and personal projects
+
+Follow the vault's own `CLAUDE.md` for its structure and templates.
+{{- end }}
 
 ## Your Role
 
