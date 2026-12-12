@@ -2,7 +2,7 @@
 title: Share HTML plans
 status: active
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-12-12
 tags: [scripts, plans, html, sharing, agents]
 phase: 1
 ---
@@ -28,7 +28,7 @@ command for updating that same plan later.
 
 - `shareplan auth` prompts without echoing and stores the key at
   `${XDG_CONFIG_HOME:-$HOME/.config}/shareplan/key` with owner-only permissions.
-- `SHAREIT_PLAN_KEY` overrides the stored key for ephemeral and automated use.
+- The helper checks `SHAREIT_KEY`, then legacy `SHAREIT_PLAN_KEY`, then the stored key.
 - `shareplan FILE` and `cat FILE | shareplan` create a plan with `POST /api/plans`.
 - `shareplan help` and `shareplan --help` expose the complete usage contract.
 - `shareplan --update SLUG FILE` and its stdin equivalent replace a plan with
@@ -49,10 +49,10 @@ command for updating that same plan later.
 
 ## Behavior
 
-Run `shareplan auth` once on a machine and paste the shared key into the hidden
-prompt. The key is machine-local and must never be committed or printed. An
-existing `SHAREIT_PLAN_KEY` environment variable takes precedence without
-changing the stored key.
+Agents should check for a nonempty `SHAREIT_KEY` and ask the user to set it
+if unavailable. Manual users can also run `shareplan auth` once on a machine
+and enter the shared key at the hidden prompt. Environment overrides leave
+the stored key unchanged. Never commit or print the key.
 
 Create from a file or pipeline:
 

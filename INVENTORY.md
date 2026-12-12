@@ -123,7 +123,7 @@ The following scripts are deployed to `~/.mvscripts` and placed on `PATH`. Run `
 
 - Secret-bearing files are committed as age ciphertext. The current encrypted asset is the desktop SSH host list.
 - The fleet age identity lives at `~/.config/chezmoi/key.txt`; it is fetched from 1Password when missing or empty and is never committed.
-- The `shareplan` API key lives at `${XDG_CONFIG_HOME:-$HOME/.config}/shareplan/key`, is created with owner-only permissions by `shareplan auth`, and is never managed by chezmoi.
+- `shareplan` checks `SHAREIT_KEY` first, then legacy `SHAREIT_PLAN_KEY`. The optional local key lives at `${XDG_CONFIG_HOME:-$HOME/.config}/shareplan/key`, is created with owner-only permissions by `shareplan auth`, and is never managed by chezmoi.
 - Servers ignore `.ssh/config.d`, so they do not decrypt the host list or need the age key or 1Password CLI.
 - Neovim's `lazy-lock.json`, herdr's plugin registry, caches, logs, histories, and application-generated state remain machine-local.
 - On Omarchy, the terminal, Neovim, Starship and bat configs and `~/.config/mise/config.toml` are the distro's (see above); `chsh` to zsh and the 1Password CLI app-integration toggle are one-time manual steps ([managed-setup guide](docs/guides/managed-setup.md#omarchy-the-os-variant-gate)).

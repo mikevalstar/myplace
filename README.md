@@ -83,7 +83,8 @@ cat plan.html | shareplan                           # create from stdin
 shareplan --update Ab3def4Gh5jk plan.html           # update by returned slug
 ```
 
-`SHAREIT_PLAN_KEY` can supply the key without storing it. See
+Export `SHAREIT_KEY` for agents and automated use. It takes precedence over
+the legacy `SHAREIT_PLAN_KEY` and the stored key. See
 [the share HTML plans spec](docs/features/share-html-plans.md) or run
 `shareplan --help` for the full interface.
 

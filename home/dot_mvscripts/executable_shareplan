@@ -39,8 +39,9 @@ canonical API update URL:
 
 `shareplan auth` prompts for the shared key without echoing it, then stores it at
 `${XDG_CONFIG_HOME:-$HOME/.config}/shareplan/key` (directory 0700, file 0600).
-The `SHAREIT_PLAN_KEY` environment variable takes precedence when set and is
-useful for ephemeral or automated runs. The key is never printed.
+Export `SHAREIT_KEY` for agents and automated runs. The first nonempty value
+wins in this order: `SHAREIT_KEY`, legacy `SHAREIT_PLAN_KEY`, then the stored key.
+The key is never printed.
 
 ## Options
 
@@ -104,6 +105,10 @@ save_auth() {
 }
 
 load_key() {
+  if [ -n "${SHAREIT_KEY:-}" ]; then
+    printf '%s' "$SHAREIT_KEY"
+    return
+  fi
   if [ -n "${SHAREIT_PLAN_KEY:-}" ]; then
     printf '%s' "$SHAREIT_PLAN_KEY"
     return
@@ -116,7 +121,7 @@ load_key() {
       return
     fi
   fi
-  echo "shareplan: no key found; run 'shareplan auth' or set SHAREIT_PLAN_KEY." >&2
+  echo "shareplan: no key found; set SHAREIT_KEY or run 'shareplan auth'." >&2
   return 1
 }
 
