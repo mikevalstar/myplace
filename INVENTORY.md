@@ -133,7 +133,7 @@ The following scripts are deployed to `~/.mvscripts` and placed on `PATH`. Run `
 
 Shell PATH wiring recognizes `opencode`, Google Cloud SDK, MiniMax Code, Antigravity CLI, and the Windsurf CLI, but myplace does not install them. Homebrew itself is also never installed. Node versions remain fnm-managed, and Neovim plugins are fetched by LazyVim on first use.
 
-The `home/dot_claude/` tree currently carries only `CLAUDE.md`, the fleet-wide Claude Code preference file. Managed Claude skills and a reproducible third-party AI-skill set remain documented future work; there is no skills installation loop to inventory yet.
+The `home/dot_claude/` tree carries `CLAUDE.md`, the fleet-wide Claude Code preference file, and the authored skills under `skills/` — currently only [`shareit`](home/dot_claude/skills/shareit/SKILL.md), which points agents at the `share.valstar.dev` API guide. A reproducible third-party AI-skill set remains documented future work; there is no skills installation loop to inventory yet.
 
 ## Keeping this inventory current
 
