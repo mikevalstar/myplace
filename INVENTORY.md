@@ -2,7 +2,7 @@
 title: Managed machine inventory
 status: active
 created: 2026-07-09
-updated: 2026-09-02
+updated: 2026-12-19
 tags: [inventory, provisioning, dotfiles, mise, chezmoi, omarchy]
 ---
 
@@ -74,7 +74,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 
 | Target | What is managed |
 |---|---|
-| `~/.zshrc` and `~/.mvdotfiles.zsh` | oh-my-zsh plugins, PATHs, mise/fnm/rustup activation, agent-safe shell behavior, Starship, zoxide, fzf, Atuin, aliases, functions, and editor defaults. On Omarchy they also source the distro's env layer and its aliases/functions (interactive shells only) and defer `EDITOR` to it |
+| `~/.zshrc` and `~/.mvdotfiles.zsh` | oh-my-zsh plugins, PATHs, mise/fnm/rustup activation, agent-safe shell behavior, Starship, zoxide, fzf, Atuin, aliases, functions, and editor defaults. Mise takes precedence over Bun globals in `~/.bun/bin`, which zsh moves to the end of PATH. On Omarchy they also source the distro's env layer and its aliases/functions (interactive shells only) and defer `EDITOR` to it |
 | `~/.gitconfig` | Per-machine identity, delta pager, modern pull/push/fetch/rebase defaults, rerere, Git LFS filters, and automatic SSH signing when a public key exists |
 | `~/.config/git/allowed_signers` and `ignore` | Local SSH signature verification and global ignore rules |
 | `~/.ssh/config` | Shared secure defaults, OS-specific options, and the colima VM include on macOS |

@@ -72,9 +72,11 @@ fi
 # opencode
 [ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"
 
-# bun
+# Keep Bun globals available after mise, even if a parent shell put them first.
 export BUN_INSTALL="$HOME/.bun"
-[ -d "$BUN_INSTALL/bin" ] && export PATH="$BUN_INSTALL/bin:$PATH"
+if [ -d "$BUN_INSTALL/bin" ]; then
+  path=("${(@)path:#$BUN_INSTALL/bin}" "$BUN_INSTALL/bin")
+fi
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # Vite+ bin (https://viteplus.dev)
