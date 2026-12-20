@@ -40,7 +40,8 @@ My documentation is always written with the intent to track what the goals were 
   - `difft` (difftastic) for syntax-aware diffs that ignore formatting noise; use `--display inline` for compact output
   - `actionlint` for GitHub Actions workflows
   - `okq` for querying Markdown-with-frontmatter docs
-{{- if eq .chezmoi.os "darwin" }}
+{{- $vault := stat (joinPath .chezmoi.homeDir "Documents/Valstar/.obsidian") }}
+{{- if and $vault $vault.isDir }}
 
 ## Obsidian
 
