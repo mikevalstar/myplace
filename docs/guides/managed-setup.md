@@ -2,7 +2,7 @@
 title: Extending the managed setup (tools & dotfiles)
 status: active
 created: 2026-06-13
-updated: 2026-09-02
+updated: 2026-12-20
 tags: [chezmoi, mise, dotfiles, provisioning, skills, cargo, omarchy, how-to]
 audience: both
 ---
@@ -155,6 +155,8 @@ manifest** — add a `[[keys.command]]` with `type = "plugin_action"` to the man
 Skills (a `SKILL.md` + optional supporting files that Claude Code and other agents discover) split into two kinds, managed two different ways ([ADR-0023](../adrs/0023-managing-ai-skills.md)) — the same dotfile-vs-tool split as everything else:
 
 **Your own authored skills → chezmoi**, like any dotfile. They live under a `home/dot_claude/skills/<name>/` tree → `~/.claude/skills/<name>/`; commit/push and `myplace update` applies them, with drift and diff review for free. Manage only `skills/` (and specific files like `settings.json`) — **not** all of `~/.claude`: `plugins/cache/`, logs, and history are machine-local, so `.chezmoiignore` them. Do **not** manage `~/.agents/skills/` either — that's the skills.sh CLI's own store (it symlinks from there into `~/.claude/skills/`), so managing it fights the CLI, the way adding node to mise fights fnm.
+
+For ShareIt, refresh `home/dot_claude/skills/shareit/SKILL.md` from the [published skill](https://share.valstar.dev/skills/shareit/SKILL.md) and review the diff before committing. The Codex template at `home/dot_codex/skills/shareit/SKILL.md.tmpl` includes that file verbatim. Both agents get the same version on the next `myplace update`. Only the API guides are fetched at skill runtime.
 
 **Third-party "stable" skills → the skills.sh CLI** (`skills`, aka `npx skills`), which is the AI-skill equivalent of a package manager. myplace treats it present-if-installed and *informational*: `myplace outdated` (and the dashboard's Updates pane) run `skills check -g` and list any skill behind upstream, but never upgrade — it's read-only, and it never touches the drift verdict ([ADR-0010](../adrs/0010-cross-package-manager-outdated-inventory.md)).
 

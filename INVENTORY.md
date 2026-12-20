@@ -2,7 +2,7 @@
 title: Managed machine inventory
 status: active
 created: 2026-07-09
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [inventory, provisioning, dotfiles, mise, chezmoi, omarchy]
 ---
 
@@ -96,6 +96,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 | `~/.config/gh/config.yml` | GitHub CLI settings |
 | `~/.config/mise/config.toml` | The global fleet tool declaration. On Omarchy the same declaration renders to `~/.config/mise/conf.d/myplace.toml` and `config.toml` stays the distro's |
 | `~/.claude/CLAUDE.md` | Fleet-wide Claude Code preferences: coding and TypeScript conventions, documentation-first practice, tooling defaults, and how the agent should engage. On macOS it also gives the Obsidian vault location (`~/Documents/Valstar`). Only this file is managed; the rest of `~/.claude` (settings, sessions, caches, plugins) stays machine-local |
+| `~/.claude/skills/shareit/SKILL.md` and `~/.codex/skills/shareit/SKILL.md` | Claude Code and Codex share the [ShareIt skill](home/dot_claude/skills/shareit/SKILL.md) on all profiles. It fetches the current API guides when invoked. |
 
 Machine identity and behavior are recorded as chezmoi data during bootstrap: profile, Git name, Git email, and whether the machine normally pushes shared changes.
 
@@ -132,8 +133,6 @@ The following scripts are deployed to `~/.mvscripts` and placed on `PATH`. Run `
 ## Present only when installed separately
 
 Shell PATH wiring recognizes `opencode`, Google Cloud SDK, MiniMax Code, Antigravity CLI, and the Windsurf CLI, but myplace does not install them. Homebrew itself is also never installed. Node versions remain fnm-managed, and Neovim plugins are fetched by LazyVim on first use.
-
-The `home/dot_claude/` tree carries `CLAUDE.md`, the fleet-wide Claude Code preference file, and the authored skills under `skills/` — currently only [`shareit`](home/dot_claude/skills/shareit/SKILL.md), which points agents at the `share.valstar.dev` API guide. A reproducible third-party AI-skill set remains documented future work; there is no skills installation loop to inventory yet.
 
 ## Keeping this inventory current
 

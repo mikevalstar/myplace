@@ -73,6 +73,8 @@ Narrow an update to one half with `myplace update --dotfiles` (pull + apply only
 
 ### Share HTML plans
 
+Bootstrap and update install the [ShareIt skill](https://share.valstar.dev/skills/shareit/SKILL.md) for Claude Code and Codex. In a new session, ask either agent to share a plan through ShareIt. For authenticated requests, make `SHAREIT_KEY` available in the agent’s environment.
+
 The managed `shareplan` helper publishes an HTML plan from a file or pipeline and
 prints both its public URL and the command needed to replace it later:
 
