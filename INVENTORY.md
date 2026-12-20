@@ -95,7 +95,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 | `~/.config/tlrc/config.toml` | `tldr` client settings |
 | `~/.config/gh/config.yml` | GitHub CLI settings |
 | `~/.config/mise/config.toml` | The global fleet tool declaration. On Omarchy the same declaration renders to `~/.config/mise/conf.d/myplace.toml` and `config.toml` stays the distro's |
-| `~/.claude/CLAUDE.md` | Fleet-wide Claude Code preferences: coding and TypeScript conventions, documentation-first practice, tooling defaults, and how the agent should engage. On macOS it also gives the Obsidian vault location (`~/Documents/Valstar`). Only this file is managed; the rest of `~/.claude` (settings, sessions, caches, plugins) stays machine-local |
+| `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` | Claude Code and Codex share [global instructions](home/.chezmoitemplates/agent-instructions.md) on every profile. These cover coding and TypeScript conventions, documentation, tooling and collaboration. Only macOS includes the Obsidian vault instructions. Settings and sessions stay machine-local. |
 | `~/.claude/skills/shareit/SKILL.md` and `~/.codex/skills/shareit/SKILL.md` | Claude Code and Codex share the [ShareIt skill](home/dot_claude/skills/shareit/SKILL.md) on all profiles. It fetches the current API guides when invoked. |
 
 Machine identity and behavior are recorded as chezmoi data during bootstrap: profile, Git name, Git email, and whether the machine normally pushes shared changes.

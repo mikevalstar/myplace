@@ -99,6 +99,7 @@ After install + a bootstrap, this is what lands where. Paths honor the XDG base 
 | `~/.local/bin/myplace` | The binary itself. Override the install dir with `MYPLACE_BIN_DIR`. |
 | `~/.local/share/chezmoi/` | chezmoi's **source clone** of this repo — the copy `myplace update` does `git pull` + apply on. The dotfiles live under its `home/` subdir (selected by [`.chezmoiroot`](home/)). Edit + push the repo, not the applied files. |
 | `~/.zshrc`, `~/.mvdotfiles.zsh`, `~/.gitconfig` | Dotfiles applied into `$HOME` from the source state. Editing these directly shows up as drift. |
+| `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` | Claude Code and Codex load the same [global instructions](home/.chezmoitemplates/agent-instructions.md). Start a new session after `myplace update` to pick up changes. |
 | `~/.config/mise/config.toml` | This machine's global mise tool set, rendered from `home/.chezmoitemplates/mise-config.toml`. On Omarchy the same set renders to `~/.config/mise/conf.d/myplace.toml` and `config.toml` is left to the distro. |
 | `~/.mvscripts/shareplan` | Managed helper for publishing raw HTML plans to `share.valstar.dev`; run `shareplan --help` for file, pipeline, auth, and update examples. |
 | `~/.config/shareplan/key` | Machine-local `shareplan` API key created by `shareplan auth` with mode `0600`; never managed by chezmoi. Honors `XDG_CONFIG_HOME`. |
