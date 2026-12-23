@@ -177,22 +177,20 @@ type shellySource struct{ c *shelly.Client }
 // ShellySource adapts a Shelly client (CachyOS). Like brew it's present-if-
 // installed: Available() gates the shell-out, so Shelly is silently skipped when
 // it isn't on PATH (i.e. everywhere but an Arch/CachyOS box). One row aggregates
-// the channels `shelly check-updates -a -l` reports — native repos, AUR, Flatpak
+// the channels `shelly list-updates all` reports — native repos, AUR, Flatpak
 // (ADR-0010).
 func ShellySource(c *shelly.Client) Source { return shellySource{c} }
 
 func (s shellySource) Name() string                       { return "shelly" }
 func (s shellySource) Available(ctx context.Context) bool { return s.c.Installed(ctx) }
 func (s shellySource) Outdated(ctx context.Context) ([]Package, error) {
+	// Shelly can return rows and an error together: a partial result.
 	p, err := s.c.Outdated(ctx)
-	if err != nil {
-		return nil, err
-	}
 	pkgs := make([]Package, 0, len(p))
 	for _, e := range p {
 		pkgs = append(pkgs, Package{Name: e.Name, Current: e.Current, Latest: e.Latest})
 	}
-	return pkgs, nil
+	return pkgs, err
 }
 
 type pacmanSource struct{ c *pacman.Client }

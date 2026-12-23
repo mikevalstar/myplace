@@ -3,16 +3,17 @@
 // callers check Installed first and skip Shelly entirely when it is not on PATH,
 // so this package is safe to wire up on every OS (it self-reports unavailable on
 // macOS/servers). It never installs, upgrades, syncs, or otherwise mutates
-// anything — it only reads the available-updates list. `shelly check-updates`
-// covers native Arch repos by default; the AUR and Flatpak channels are opt-in
-// per invocation (`-a`/`-l`), which we pass so a single call reports all three.
-// (AppImage has no check-updates flag, so it is out of scope here.) The adapter
+// anything — it only reads the available-updates list. `shelly list-updates all`
+// (Shelly 3; 2.x called it `check-updates`) reports native Arch repos, the AUR,
+// and Flatpak in a single call. It lists AppImages too, but without both an
+// installed and a new version, so they are out of scope here. The adapter
 // that turns this into an outdated.Source lives in internal/outdated, so this
 // package stays a thin CLI wrapper with no cross-imports (ADR-0010).
 package shelly
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -42,36 +43,32 @@ type Package struct {
 	Latest  string
 }
 
-// shellyDoc is the confirmed shape of `shelly check-updates -a -l --json`
-// (captured from Shelly 2.4.1 on CachyOS). It is an object with a MetaData
-// header and one array per channel; the repo/AUR entries carry Name + Version
-// (the available/new version) + OldVersion (currently installed), while Flatpak
-// entries carry Id + Name + Version and have no old-version field.
+// shellyDoc is the shape of `shelly list-updates all --json` (captured from
+// Shelly 3.4.3 on CachyOS): one array per channel.
 type shellyDoc struct {
 	Packages []shellyEntry `json:"Packages"` // native Arch repos
 	Aur      []shellyEntry `json:"Aur"`
 	Flatpak  []shellyEntry `json:"Flatpak"`
 }
 
+// shellyEntry covers all three channels. The installed version is
+// CurrentVersion for repo packages and Version for AUR and Flatpak.
 type shellyEntry struct {
-	Name       string `json:"Name"`
-	ID         string `json:"Id"`         // Flatpak app id; empty for repo/AUR
-	Version    string `json:"Version"`    // the available/new version
-	OldVersion string `json:"OldVersion"` // installed version; empty for Flatpak
+	Name           string `json:"Name"`
+	ID             string `json:"Id"` // Flatpak app id; empty for repo/AUR
+	CurrentVersion string `json:"CurrentVersion"`
+	Version        string `json:"Version"`
+	NewVersion     string `json:"NewVersion"` // may be empty for Flatpak
 }
 
-// ParseOutdated parses `shelly check-updates -a -l --json` (native repos + AUR +
-// Flatpak). Shelly prints a human "Checking for updates..." line before the JSON
-// body on stdout, so we skip to the first `{`/`[` rather than assuming the buffer
-// starts with JSON.
+// ParseOutdated parses `shelly list-updates all --json`. It skips to the first
+// `{` so a status line ahead of the JSON body is harmless.
 //
 // Packages from a secondary channel (AUR, Flatpak) are prefixed with that channel
-// (e.g. `flatpak:org.gimp.GIMP`) so they stay distinguishable once every channel
-// is flattened into the single "shelly" source row; native repo packages keep
-// their bare name (as pacman shows them). An entry is kept when it has a name and
-// an available version; Flatpak carries no installed version, so — unlike the
-// brew/mise empty-current skip — a blank Current does not drop it (the row still
-// tells you an update is waiting).
+// (e.g. `flatpak:GIMP`) so they stay distinguishable once every channel is
+// flattened into the single "shelly" source row; native repo packages keep their
+// bare name (as pacman shows them). Shelly only lists packages with an update, so
+// every named entry is kept, even a Flatpak whose new version it couldn't name.
 func ParseOutdated(out []byte) ([]Package, error) {
 	trimmed := bytes.TrimSpace(out)
 	if len(trimmed) == 0 {
@@ -79,28 +76,24 @@ func ParseOutdated(out []byte) ([]Package, error) {
 	}
 	i := bytes.IndexByte(trimmed, '{')
 	if i < 0 {
-		// Non-empty output with no JSON object at all (e.g. an error message):
-		// don't silently report "nothing outdated".
+		// Non-empty output with no JSON object at all (e.g. help text): don't
+		// silently report "nothing outdated".
 		return nil, fmt.Errorf("shelly: no JSON object in output: %q", firstLine(trimmed))
 	}
-	body := trimmed[i:]
 
 	var doc shellyDoc
-	if err := json.Unmarshal(body, &doc); err != nil {
+	if err := json.Unmarshal(trimmed[i:], &doc); err != nil {
 		return nil, err
 	}
 
 	var pkgs []Package
 	add := func(entries []shellyEntry, prefix string) {
 		for _, e := range entries {
-			name := e.Name
+			name := cmp.Or(e.Name, e.ID)
 			if name == "" {
-				name = e.ID // Flatpak entries may only carry an id
-			}
-			if name == "" || e.Version == "" {
 				continue
 			}
-			pkgs = append(pkgs, Package{Name: prefix + name, Current: e.OldVersion, Latest: e.Version})
+			pkgs = append(pkgs, Package{Name: prefix + name, Current: cmp.Or(e.CurrentVersion, e.Version), Latest: e.NewVersion})
 		}
 	}
 	add(doc.Packages, "")
@@ -118,16 +111,11 @@ func firstLine(b []byte) string {
 }
 
 // Outdated returns every package with a newer version available across the repo,
-// AUR, and Flatpak channels. `-a`/`-l` opt the AUR and Flatpak channels into the
-// otherwise repo-only check. It reads only — it never runs `shelly sync`/`update`/
-// `upgrade`, so freshness reflects the user's last sync (same read-only stance as
-// brew.Outdated, which never runs `brew update`). Shelly may exit non-zero while
-// still emitting valid JSON, so a non-empty body is trusted even on error (same
-// tolerance as brew/mise).
+// AUR, and Flatpak channels. It reads only — it never runs `shelly sync`/`update`/
+// `upgrade`. Shelly exits non-zero when any channel's check fails but still emits
+// JSON for the others, so packages can be non-empty alongside an error.
 func (c *Client) Outdated(ctx context.Context) ([]Package, error) {
-	out, err := c.r.Run(ctx, "", "shelly", "check-updates", "-a", "-l", "--json")
-	if err != nil && len(out) == 0 {
-		return nil, err
-	}
-	return ParseOutdated(out)
+	out, runErr := c.r.Run(ctx, "", "shelly", "list-updates", "all", "--json")
+	pkgs, err := ParseOutdated(out)
+	return pkgs, cmp.Or(runErr, err)
 }

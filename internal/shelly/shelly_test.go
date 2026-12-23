@@ -1,53 +1,33 @@
 package shelly
 
-import "testing"
+import (
+	"context"
+	"errors"
+	"slices"
+	"testing"
+)
 
-// Real shape of `shelly check-updates -a -l --json`, captured from Shelly 2.4.1
-// on CachyOS: a "Checking for updates..." status line precedes the JSON body,
-// which is an object with a MetaData header and one array per channel. Repo/AUR
-// entries carry Name + Version (available) + OldVersion (installed); Flatpak
-// entries carry Id + Name + Version and no old-version field.
-const realOutput = `Checking for updates...
-{"MetaData":{"Version":"v1","Date":"07/03/2026","Time":1783115969},"Packages":[{"Name":"fish","Version":"4.8.0-1","OldVersion":"4.7.1-1","DownloadSize":"3.56 MiB"},{"Name":"mesa","Version":"3:26.1.4-1","OldVersion":"3:26.1.3-1","DownloadSize":"13.34 MiB"}],"Aur":[{"Name":"yay","Version":"12.4.1-1","OldVersion":"12.4.0-1"}],"Flatpak":[{"Id":"org.gtk.Gtk3theme.Breeze","Name":"Breeze GTK theme","Version":"6.7.1"}]}`
+// Trimmed from real `shelly list-updates all --json` output (Shelly 3.4.3 on
+// CachyOS). That box had no Flatpak backend, so the Flatpak entries follow
+// Shelly's own JSON writer (list_updates.zig) instead.
+const realOutput = `{"Packages":[{"Name":"appstream","OldName":"appstream","CurrentVersion":"1.2.3-1.1","NewVersion":"1.2.4-1.1","DownloadSize":2634598,"Repository":"cachyos-extra-v3","Depends":["cairo"],"OptDepends":[]},{"Name":"mesa","OldName":"mesa","CurrentVersion":"3:26.3.2-2","NewVersion":"3:26.3.3-1"}],"Aur":[{"Name":"google-chrome","Version":"150.0.7871.186-1","NewVersion":"159.0.8154.112-1","DownloadSize":0,"PackageBase":"google-chrome"}],"AppImage":[{"Name":"Editor","Version":"2","DownloadUrl":"https://example.org/app.AppImage","IsUpdateAvailable":true}],"Flatpak":[{"Id":"com.axosoft.GitKraken","Name":"GitKraken","Version":"12.7.0","NewVersion":"12.8.0"},{"Id":"org.freedesktop.Sdk","Name":"","Version":"25.08.20","NewVersion":""}]}
+`
 
 func TestParseOutdated(t *testing.T) {
 	pkgs, err := ParseOutdated([]byte(realOutput))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pkgs) != 4 {
-		t.Fatalf("want 4 packages (2 repo + 1 aur + 1 flatpak), got %d: %v", len(pkgs), pkgs)
+	want := []Package{
+		{Name: "appstream", Current: "1.2.3-1.1", Latest: "1.2.4-1.1"},
+		{Name: "mesa", Current: "3:26.3.2-2", Latest: "3:26.3.3-1"},
+		{Name: "aur:google-chrome", Current: "150.0.7871.186-1", Latest: "159.0.8154.112-1"},
+		{Name: "flatpak:GitKraken", Current: "12.7.0", Latest: "12.8.0"},
+		// No name falls back to the id; an unknown new version keeps the row.
+		{Name: "flatpak:org.freedesktop.Sdk", Current: "25.08.20"},
 	}
-	byName := map[string]Package{}
-	for _, p := range pkgs {
-		byName[p.Name] = p
-	}
-	// Native repo package: bare name, OldVersion→Current, Version→Latest.
-	if f := byName["fish"]; f.Current != "4.7.1-1" || f.Latest != "4.8.0-1" {
-		t.Errorf("fish: got %+v, want current 4.7.1-1 / latest 4.8.0-1", f)
-	}
-	// AUR package: channel-prefixed.
-	if y, ok := byName["aur:yay"]; !ok {
-		t.Errorf("AUR package should be channel-prefixed as aur:yay, got %v", pkgs)
-	} else if y.Current != "12.4.0-1" || y.Latest != "12.4.1-1" {
-		t.Errorf("aur:yay: got %+v, want current 12.4.0-1 / latest 12.4.1-1", y)
-	}
-	// Flatpak: channel-prefixed by Name, no installed version but still kept.
-	if g, ok := byName["flatpak:Breeze GTK theme"]; !ok {
-		t.Errorf("flatpak package should be channel-prefixed, got %v", pkgs)
-	} else if g.Current != "" || g.Latest != "6.7.1" {
-		t.Errorf("flatpak: got %+v, want empty current / latest 6.7.1", g)
-	}
-}
-
-func TestParseOutdatedFlatpakByID(t *testing.T) {
-	// A Flatpak entry with only an Id falls back to the id for its name.
-	pkgs, err := ParseOutdated([]byte(`{"Packages":[],"Aur":[],"Flatpak":[{"Id":"org.gimp.GIMP","Version":"2.10.38"}]}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(pkgs) != 1 || pkgs[0].Name != "flatpak:org.gimp.GIMP" || pkgs[0].Latest != "2.10.38" {
-		t.Fatalf("flatpak-by-id: got %v", pkgs)
+	if !slices.Equal(pkgs, want) {
+		t.Errorf("got  %+v\nwant %+v", pkgs, want)
 	}
 }
 
@@ -55,7 +35,7 @@ func TestParseOutdatedEmpty(t *testing.T) {
 	// Nothing outdated: empty channel arrays (with or without the preamble line)
 	// and truly empty output all yield zero packages without erroring.
 	for _, in := range []string{
-		"Checking for updates...\n{\"MetaData\":{},\"Packages\":[],\"Aur\":[],\"Flatpak\":[]}",
+		"Checking for updates...\n{\"Packages\":[],\"Aur\":[],\"AppImage\":[],\"Flatpak\":[]}",
 		`{"Packages":[],"Aur":[],"Flatpak":[]}`,
 		``,
 		"   \n",
@@ -71,9 +51,9 @@ func TestParseOutdatedEmpty(t *testing.T) {
 }
 
 func TestParseOutdatedNoJSON(t *testing.T) {
-	// Non-empty output with no JSON object (e.g. an error banner) must error
-	// rather than silently report "nothing outdated".
-	if _, err := ParseOutdated([]byte("error: could not reach mirror")); err == nil {
+	// Non-empty output with no JSON object must error rather than silently report
+	// "nothing outdated". Shelly 3 prints its help, exit 0, for a removed command.
+	if _, err := ParseOutdated([]byte("\nDescription:\n  Shelly — a native, unified package manager")); err == nil {
 		t.Error("expected an error when output carries no JSON object")
 	}
 }
@@ -81,5 +61,24 @@ func TestParseOutdatedNoJSON(t *testing.T) {
 func TestParseOutdatedMalformed(t *testing.T) {
 	if _, err := ParseOutdated([]byte("Checking...\n{ this is not json")); err == nil {
 		t.Error("expected an error for malformed JSON")
+	}
+}
+
+type fakeRunner struct {
+	out string
+	err error
+}
+
+func (f fakeRunner) Run(context.Context, string, string, ...string) ([]byte, error) {
+	return []byte(f.out), f.err
+}
+
+func TestOutdatedPartialFailure(t *testing.T) {
+	// Shelly exits 1 when one channel's check fails but still prints the others:
+	// keep those rows and report the failure too.
+	failed := errors.New("Could not check for aur updates")
+	pkgs, err := New(fakeRunner{realOutput, failed}).Outdated(context.Background())
+	if len(pkgs) != 5 || !errors.Is(err, failed) {
+		t.Errorf("want 5 packages and the failure, got %d packages, err %v", len(pkgs), err)
 	}
 }
