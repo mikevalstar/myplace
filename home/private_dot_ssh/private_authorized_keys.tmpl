@@ -6,3 +6,11 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDQLfxh2m2dS8y70jkh9evZ9W82IvrC9EcK61I2+tWN
 
 # CachyOS Desktop (cachy-beelink)
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFGsh/tpeJTuxUJja8F8RyQqWGfnbTX3lXn8hS06A+A/ mike@valstar.dev
+{{- if eq .chezmoi.hostname "cachy-beelink" }}
+
+# Omarchy desktop
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB1/P7kh6E9OGsGK5L7nOMm230hrOPeLvZ/kVbYdwq43 omarchy
+
+# Tower (nightly Shareit backup pull): tailnet only, and it can only run this script
+restrict,from="100.64.0.0/10",command="{{ .chezmoi.homeDir }}/bin/serve-shareit-backup.sh" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN84xGHjoJ1gtb8UkAeUAU6O1+EuN3KTttnPxMiAjKfv tower-shareit-backup
+{{- end }}

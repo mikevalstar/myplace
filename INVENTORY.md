@@ -79,7 +79,7 @@ Desktop machines need 1Password only to fetch a missing or empty age identity du
 | `~/.config/git/allowed_signers` and `ignore` | Local SSH signature verification and global ignore rules |
 | `~/.ssh/config` | Shared secure defaults, OS-specific options, and the colima VM include on macOS |
 | `~/.ssh/config.d/hosts` | Age-encrypted fleet host list on desktop profiles only |
-| `~/.ssh/authorized_keys` | Shared authorized public keys |
+| `~/.ssh/authorized_keys` | Shared authorized public keys, plus the keys only one machine should accept (gated by hostname in the template) |
 | `~/.config/nvim` | LazyVim-based Neovim configuration, keymaps, options, autocmds, and colorscheme (*not on Omarchy*, which ships its own themed LazyVim tree) |
 | `~/.nanorc` | GNU nano behavior and syntax highlighting |
 | `~/.config/alacritty/alacritty.toml` | Alacritty terminal configuration (*not on Omarchy*) |
