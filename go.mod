@@ -1,6 +1,6 @@
 module github.com/mikevalstar/myplace
 
-go 1.27.3
+go 1.27.5
 
 require (
 	charm.land/bubbles/v2 v2.2.1
