@@ -289,13 +289,11 @@ func ToolchainSource(c *toolchain.Client) Source { return toolchainSource{c} }
 func (s toolchainSource) Name() string                       { return "toolchain" }
 func (s toolchainSource) Available(ctx context.Context) bool { return s.c.Installed(ctx) }
 func (s toolchainSource) Outdated(ctx context.Context) ([]Package, error) {
+	// Rows and an error can come back together: a partial result (ADR-0027).
 	p, err := s.c.Outdated(ctx)
-	if err != nil {
-		return nil, err
-	}
 	pkgs := make([]Package, 0, len(p))
 	for _, e := range p {
 		pkgs = append(pkgs, Package{Name: e.Name, Current: e.Current, Latest: e.Latest})
 	}
-	return pkgs, nil
+	return pkgs, err
 }

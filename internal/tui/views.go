@@ -142,10 +142,10 @@ func (m Model) updatesContent() ([]paneRow, []selectable) {
 			line = fmt.Sprintf("%s: n/a", s.Name)
 			st = th.Subtle
 			body = []string{s.Name, "", "not available on this machine"}
-		case s.Error != "":
+		case s.Error != "" && len(s.Packages) == 0:
 			line = fmt.Sprintf("%s: error", s.Name)
 			st = th.Err
-			body = []string{s.Name, "", "! " + s.Error}
+			body = []string{s.Name, ""}
 		default:
 			line = fmt.Sprintf("%s: %d", s.Name, len(s.Packages))
 			if len(s.Packages) > 0 {
@@ -158,6 +158,14 @@ func (m Model) updatesContent() ([]paneRow, []selectable) {
 			for _, p := range s.Packages {
 				body = append(body, fmt.Sprintf("%s  %s → %s", p.Name, p.Current, p.Latest))
 			}
+			if s.Error != "" { // partial result: real rows, but incomplete
+				line += ", error"
+				st = th.Err
+				body = append(body, "")
+			}
+		}
+		for l := range strings.Lines(s.Error) {
+			body = append(body, "! "+strings.TrimSpace(l))
 		}
 		items = append(items, selectable{title: "updates · " + s.Name, body: body})
 		rows = append(rows, paneRow{text: line, style: st, selIdx: len(items) - 1})
@@ -777,7 +785,7 @@ func (m Model) outdatedContent() string {
 	var rows []prow
 	total, srcCount := 0, 0
 	for _, s := range m.inventory.Sources {
-		if s.Available && s.Error == "" && len(s.Packages) > 0 {
+		if len(s.Packages) > 0 {
 			srcCount++
 		}
 		for _, p := range s.Packages {
@@ -807,6 +815,11 @@ func (m Model) outdatedContent() string {
 		summary += fmt.Sprintf("  ·  %d of %d shown", len(rows), total)
 	}
 	head := truncate(th.PaneTitle.Render(summary)+th.Subtle.Render("   sort: "+sortName), cw)
+	for _, s := range m.inventory.Sources {
+		for l := range strings.Lines(s.Error) {
+			head += "\n" + th.Err.Render(truncate(fmt.Sprintf("! %s: %s", s.Name, strings.TrimSpace(l)), cw))
+		}
+	}
 
 	if len(rows) == 0 {
 		return head + "\n\n" + th.Subtle.Render("  (no matches)")

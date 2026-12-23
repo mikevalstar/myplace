@@ -50,24 +50,33 @@ func newOutdatedCmd(sources ...outdated.Source) *cobra.Command {
 func renderOutdatedText(inv outdated.Inventory) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s — outdated packages\n", inv.Machine)
-	total := 0
+	allCurrent := true
 	for _, s := range inv.Sources {
-		switch {
-		case !s.Available:
+		if !s.Available {
 			fmt.Fprintf(&b, "  %s: not available\n", s.Name)
-		case s.Error != "":
-			fmt.Fprintf(&b, "  %s: ! %s\n", s.Name, s.Error)
-		case len(s.Packages) == 0:
+			continue
+		}
+		if len(s.Packages) == 0 && s.Error == "" {
 			fmt.Fprintf(&b, "  %s: up to date\n", s.Name)
-		default:
+			continue
+		}
+		allCurrent = false
+		if len(s.Packages) == 0 {
+			fmt.Fprintf(&b, "  %s: could not check\n", s.Name)
+		} else {
 			fmt.Fprintf(&b, "  %s: %d outdated\n", s.Name, len(s.Packages))
-			for _, p := range s.Packages {
-				fmt.Fprintf(&b, "    %s %s → %s\n", p.Name, p.Current, p.Latest)
+		}
+		for _, p := range s.Packages {
+			fmt.Fprintf(&b, "    %s %s → %s\n", p.Name, p.Current, p.Latest)
+		}
+		if s.Error != "" {
+			// One line per failed member of a source (errors.Join).
+			for line := range strings.Lines(s.Error) {
+				fmt.Fprintf(&b, "    ! %s\n", strings.TrimSpace(line))
 			}
-			total += len(s.Packages)
 		}
 	}
-	if total == 0 {
+	if allCurrent {
 		fmt.Fprintln(&b, "  all packages current")
 	}
 	return b.String()

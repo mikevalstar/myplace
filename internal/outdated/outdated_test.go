@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"testing"
+
+	"github.com/mikevalstar/myplace/internal/shelly"
+	"github.com/mikevalstar/myplace/internal/toolchain"
 )
 
 // fakeSource implements Source without touching any CLI.
@@ -121,5 +124,40 @@ func TestExitCodeErroredWithNoPackagesIsNotUsable(t *testing.T) {
 	inv := Collect(context.Background(), fakeSource{name: "toolchain", available: true, err: errors.New("offline")})
 	if got := ExitCode(inv); got != 3 {
 		t.Errorf("ExitCode = %d, want 3 (no source produced a result)", got)
+	}
+}
+
+// fakeRunner answers by binary name; anything else is "not installed".
+type fakeRunner map[string]struct {
+	out string
+	err error
+}
+
+func (f fakeRunner) Run(_ context.Context, _ string, name string, _ ...string) ([]byte, error) {
+	r, ok := f[name]
+	if !ok {
+		return nil, errors.New("not installed")
+	}
+	return []byte(r.out), r.err
+}
+
+func TestAdaptersPassPartialResultsThrough(t *testing.T) {
+	// The clients return rows and an error together; the adapters must not drop
+	// either on the way to Collect.
+	r := fakeRunner{
+		"rustup": {out: "stable-aarch64-apple-darwin - update available : 1.98.0 -> 1.99.0"},
+		"go":     {out: "go version go1.26.4 darwin/arm64"},
+		"shelly": {
+			out: `{"Packages":[{"Name":"mesa","CurrentVersion":"1","NewVersion":"2"}],"Aur":[],"Flatpak":[]}`,
+			err: errors.New("Could not check for aur updates"),
+		},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel() // go.dev is unreachable
+	for _, s := range []Source{ToolchainSource(toolchain.New(r)), ShellySource(shelly.New(r))} {
+		pkgs, err := s.Outdated(ctx)
+		if len(pkgs) != 1 || err == nil {
+			t.Errorf("%s: want 1 package and an error, got %+v, %v", s.Name(), pkgs, err)
+		}
 	}
 }

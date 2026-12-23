@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -313,6 +314,40 @@ func TestRenderActivityView(t *testing.T) {
 		}
 		if strings.Contains(body, "verdict=drifted") {
 			t.Errorf("w=%d filtered activity should hide non-matching lines", w)
+		}
+	}
+}
+
+// TestPartialSourceShowsRowsAndError checks a source with rows and an error
+// (a partial result) shows both, in the dashboard pane and the `o` view.
+func TestPartialSourceShowsRowsAndError(t *testing.T) {
+	m := sampleModel(80, 30)
+	m.inventory.Sources = []outdated.SourceResult{{
+		Name: "toolchain", Available: true,
+		Packages: []outdated.Package{{Name: "chezmoi", Current: "2.70.5", Latest: "2.75.0"}},
+		Error:    "mise: jdx/mise releases/latest: HTTP 403\nfnm: Schniz/fnm releases/latest: HTTP 403",
+	}}
+
+	rows, items := m.updatesContent()
+	if !slices.ContainsFunc(rows, func(r paneRow) bool { return r.text == "toolchain: 1, error" }) {
+		t.Errorf("pane should show the count and the error, got %+v", rows)
+	}
+	detail := strings.Join(items[len(items)-1].body, "\n")
+
+	m.mode = modeOutdated
+	m.vp = viewport.New(viewport.WithWidth(80), viewport.WithHeight(27))
+	m.vp.SetContent(m.outdatedContent())
+	view := m.outdatedView()
+	assertNoOverflow(t, "outdated-partial", view, 80)
+	if !strings.Contains(view, "1 outdated across 1 source") {
+		t.Errorf("a partial source still counts as a source:\n%s", view)
+	}
+
+	for label, out := range map[string]string{"detail panel": detail, "o view": view} {
+		for _, want := range []string{"chezmoi", "mise: jdx/mise", "fnm: Schniz/fnm"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s missing %q:\n%s", label, want, out)
+			}
 		}
 	}
 }
